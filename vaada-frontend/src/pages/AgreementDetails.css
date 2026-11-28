@@ -1,0 +1,297 @@
+
+.details-page {
+  min-height: 100vh;
+  background: #080b09;
+  color: #f4f7f4;
+  padding: 24px 18px 40px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 38px;
+}
+
+.vaada-brand {
+  color: #55e994;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.back-button {
+  background: transparent;
+  border: 0;
+  color: #aab5ad;
+  cursor: pointer;
+}
+
+.details-tag,
+.eyebrow {
+  color: #55e994;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.details-intro {
+  margin-bottom: 28px;
+}
+
+.details-intro h1 {
+  font-size: clamp(26px, 6vw, 38px);
+  margin: 10px 0;
+}
+
+.agreement-id {
+  color: #8c9990;
+  font-size: 12px;
+}
+
+.status-pill {
+  display: inline-block;
+  background: #183b28;
+  color: #70eba3;
+  padding: 7px 12px;
+  border-radius: 30px;
+  text-transform: capitalize;
+  font-size: 12px;
+}
+
+.details-card,
+.details-actions {
+  background: #111713;
+  border: 1px solid #25332a;
+  border-radius: 17px;
+  padding: 20px;
+  margin-bottom: 17px;
+}
+
+.details-card h2,
+.details-actions h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.section-description {
+  color: #89968d;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.agreement-terms {
+  display: grid;
+  gap: 17px;
+}
+
+.agreement-terms div {
+  display: grid;
+  gap: 6px;
+}
+
+.agreement-terms span,
+.confirmation-row span:first-child {
+  color: #89968d;
+  font-size: 12px;
+}
+
+.agreement-terms strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.agreement-terms ul {
+  padding-left: 20px;
+  color: #d5ddd7;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.confirmation-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 0;
+  border-bottom: 1px solid #25332a;
+}
+
+.confirmation-row:last-child {
+  border-bottom: 0;
+}
+
+.confirmation-row span:last-child {
+  color: #55e994;
+  font-size: 12px;
+  text-align: right;
+}
+
+.timeline {
+  margin-top: 20px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 25px;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 0;
+  width: 1px;
+  background: #34523e;
+}
+
+.timeline-dot {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  background: #55e994;
+  border-radius: 50%;
+  margin-top: 4px;
+}
+
+.timeline-item strong {
+  font-size: 14px;
+}
+
+.timeline-item p {
+  color: #c2ccc5;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.timeline-item small {
+  display: block;
+  color: #89968d;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.details-actions p {
+  color: #aab5ad;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.complete-button,
+.disagreement-form button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 12px;
+  background: #42d982;
+  color: #07110a;
+  font-weight: 700;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+.disagreement-button {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #a85b50;
+  border-radius: 12px;
+  background: transparent;
+  color: #ff9b8e;
+  cursor: pointer;
+}
+
+.disagreement-form {
+  margin-top: 20px;
+}
+
+.disagreement-form label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+
+.disagreement-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #080b09;
+  border: 1px solid #35443a;
+  border-radius: 10px;
+  padding: 13px;
+  color: white;
+  resize: vertical;
+}
+
+.details-error {
+  color: #ff8f83;
+  font-size: 13px;
+}
+
+.details-footer {
+  color: #78857c;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+@media (max-width: 480px) {
+  .details-page {
+    padding: 20px 14px 32px;
+  }
+
+  .details-card,
+  .details-actions {
+    padding: 17px;
+  }
+}
+.details-modification-alert {
+  margin: 22px 0;
+  padding: 20px;
+  border: 1px solid #80632c;
+  border-radius: 14px;
+  background: #211b0e;
+}
+
+.details-alert-label {
+  color: #f3c56b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.details-modification-alert h3 {
+  margin: 10px 0;
+  color: #fff2d5;
+}
+
+.details-modification-alert p {
+  color: #c8bda5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.details-request-text {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: #15130e;
+  color: #f6e6c5;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.details-modification-alert button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #50df8b;
+  color: #07110a;
+  font-weight: 800;
+  cursor: pointer;
+}

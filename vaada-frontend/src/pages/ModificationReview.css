@@ -1,0 +1,219 @@
+
+.modification-page {
+  min-height: 100vh;
+  padding: 28px 18px 50px;
+  background: #080b09;
+  color: #f4f7f4;
+  font-family: inherit;
+}
+
+.modification-page * {
+  box-sizing: border-box;
+}
+
+.modification-header,
+.modification-request,
+.modification-voice,
+.modification-editor,
+.modification-actions,
+.modification-notice {
+  width: 100%;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.modification-header {
+  margin-bottom: 28px;
+}
+
+.modification-eyebrow,
+.modification-section-label {
+  color: #50df8b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.modification-header h1 {
+  margin: 12px 0;
+  font-size: clamp(27px, 6vw, 38px);
+  line-height: 1.15;
+}
+
+.modification-header > p:last-child,
+.modification-voice > p,
+.modification-editor > p {
+  color: #a4aea7;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.modification-request,
+.modification-voice,
+.modification-editor {
+  padding: 22px;
+  margin-bottom: 20px;
+  border: 1px solid #26342b;
+  border-radius: 16px;
+  background: #101713;
+}
+
+.modification-request h2,
+.modification-voice h2,
+.modification-editor h2 {
+  margin: 10px 0;
+  font-size: 20px;
+}
+
+.modification-request > p {
+  margin-bottom: 0;
+  color: #e0e8e2;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.modification-editor label,
+.modification-voice label {
+  display: block;
+  margin: 19px 0 8px;
+  color: #dce5de;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modification-editor input,
+.modification-editor textarea,
+.modification-textarea,
+.modification-form textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #34443a;
+  border-radius: 10px;
+  outline: none;
+  background: #080e0a;
+  color: #f4f7f4;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.modification-editor input:focus,
+.modification-editor textarea:focus,
+.modification-textarea:focus {
+  border-color: #50df8b;
+  box-shadow: 0 0 0 2px rgba(80, 223, 139, 0.12);
+}
+
+.modification-textarea {
+  margin-top: 8px;
+}
+
+.modification-secondary-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid #3d8058;
+  border-radius: 10px;
+  background: #15271c;
+  color: #75efa4;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modification-secondary-button:hover {
+  background: #1c3626;
+}
+
+.modification-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.modification-send-button,
+.modification-reject-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 14px;
+  border: none;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modification-send-button {
+  background: #50df8b;
+  color: #07110a;
+}
+
+.modification-send-button:hover {
+  background: #6aefa0;
+}
+
+.modification-reject-button {
+  border: 1px solid #70413d;
+  background: #241513;
+  color: #ffaaa2;
+}
+
+.modification-reject-button:hover {
+  background: #351c19;
+}
+
+.modification-page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modification-notice {
+  margin-top: 22px;
+  color: #89958d;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.modification-error {
+  max-width: 680px;
+  margin: 14px auto;
+  padding: 12px 14px;
+  border: 1px solid #75413d;
+  border-radius: 10px;
+  background: #241513;
+  color: #ffaaa2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modification-loading {
+  padding-top: 60px;
+  color: #a4aea7;
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .modification-page {
+    padding-top: 45px;
+  }
+
+  .modification-request,
+  .modification-voice,
+  .modification-editor {
+    padding: 28px;
+  }
+
+  .modification-actions {
+    flex-direction: row;
+  }
+
+  .modification-actions button {
+    flex: 1;
+  }
+}

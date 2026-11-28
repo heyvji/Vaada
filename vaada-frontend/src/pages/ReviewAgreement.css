@@ -1,0 +1,274 @@
+
+.review-page {
+  min-height: 100vh;
+  background: #080808;
+  color: #fff;
+  padding: 22px 20px 40px;
+  font-family: Arial, sans-serif;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.review-logo {
+  color: #19bd50;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.review-step {
+  color: #888;
+  font-size: 13px;
+}
+
+.review-content {
+  max-width: 650px;
+  margin: 45px auto 0;
+}
+
+.review-intro {
+  margin-bottom: 25px;
+}
+
+.ai-label {
+  color: #20c65a;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.review-intro h1 {
+  font-size: clamp(28px, 6vw, 36px);
+  margin: 12px 0;
+}
+
+.review-intro p {
+  color: #999;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.agreement-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.agreement-status.complete {
+  color: #31d66a;
+  background: #102719;
+}
+
+.agreement-status.incomplete {
+  color: #f1bd53;
+  background: #302511;
+}
+
+.agreement-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agreement-field {
+  background: #151515;
+  border: 1px solid #303030;
+  border-radius: 13px;
+  padding: 17px;
+}
+
+.agreement-field.field-missing {
+  border-color: #b88a34;
+}
+
+.field-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+  color: #bbb;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.missing-label {
+  color: #e8b64d;
+  font-size: 10px;
+  font-weight: normal;
+}
+
+.agreement-field input,
+.agreement-field textarea,
+.agreement-field select {
+  width: 100%;
+  background: #202020;
+  border: 1px solid #3b3b3b;
+  border-radius: 8px;
+  padding: 13px;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.agreement-field input:focus,
+.agreement-field textarea:focus,
+.agreement-field select:focus {
+  border-color: #19bd50;
+}
+
+.agreement-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.price-input {
+  display: flex;
+  gap: 10px;
+}
+
+.price-input select {
+  width: 115px;
+  flex-shrink: 0;
+}
+
+.condition-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.condition-row button {
+  border: none;
+  background: #352020;
+  color: #ff7777;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.add-condition {
+  margin-top: 12px;
+  background: transparent;
+  color: #24c45b;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.missing-warning {
+  margin-top: 22px;
+  padding: 16px;
+  background: #302511;
+  border: 1px solid #72531f;
+  border-radius: 12px;
+}
+
+.missing-warning h3 {
+  color: #f1bd53;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.missing-warning p {
+  color: #c9b58d;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.review-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 15px;
+  background: #151515;
+  border-radius: 10px;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.review-note p {
+  margin: 0;
+}
+
+.review-primary {
+  width: 100%;
+  margin-top: 25px;
+  padding: 17px;
+  background: #19bd50;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.review-primary:hover {
+  background: #16a744;
+}
+
+.review-loading,
+.review-error {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.review-loading p,
+.review-error p {
+  color: #999;
+  line-height: 1.6;
+}
+
+.loading-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid #333;
+  border-top-color: #19bd50;
+  border-radius: 50%;
+  animation: review-spin 0.8s linear infinite;
+}
+
+@keyframes review-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 400px) {
+  .price-input {
+    flex-direction: column;
+  }
+
+  .price-input select {
+    width: 100%;
+  }
+
+  .field-heading {
+    align-items: flex-start;
+  }
+}
+
+.review-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

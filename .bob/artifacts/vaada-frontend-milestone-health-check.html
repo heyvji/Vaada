@@ -1,0 +1,293 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vaada Frontend — Health Check</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #ffffff;
+    color: #1f2328;
+    padding: 32px 16px 48px;
+  }
+  .wrapper { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .page-header { margin-bottom: 32px; border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; }
+  .page-header h1 { font-size: 22px; font-weight: 700; }
+  .page-header .meta { color: #57606a; font-size: 13px; margin-top: 4px; }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .badge.pass   { background: #dcfce7; color: #166534; }
+  .badge.warn   { background: #fef9c3; color: #854d0e; }
+  .badge.fail   { background: #fee2e2; color: #991b1b; }
+  .badge.info   { background: #eff6ff; color: #1e40af; }
+
+  /* Section */
+  h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; padding-top: 28px; border-top: 1px solid #e5e7eb; }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+
+  /* Summary boxes */
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .summary-box {
+    background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .summary-box .label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #57606a; letter-spacing: 0.05em; }
+  .summary-box .value { font-size: 24px; font-weight: 700; margin-top: 2px; }
+  .summary-box .value.red   { color: #dc2626; }
+  .summary-box .value.amber { color: #d97706; }
+  .summary-box .value.green { color: #16a34a; }
+  .summary-box .value.blue  { color: #3b82d4; }
+
+  /* Issue table */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+  th { text-align: left; padding: 8px 10px; background: #f7f8fa; border-bottom: 2px solid #e5e7eb; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #57606a; }
+  td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td code { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 3px; padding: 1px 5px; font-size: 12px; font-family: ui-monospace, "Cascadia Code", monospace; }
+
+  .sev { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .sev-high   { background: #fee2e2; color: #991b1b; }
+  .sev-med    { background: #fef9c3; color: #854d0e; }
+  .sev-low    { background: #eff6ff; color: #1e40af; }
+  .sev-info   { background: #f3f4f6; color: #374151; }
+
+  /* Screen flow diagram */
+  .flow-container { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .flow-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .flow-screen {
+    background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px;
+    padding: 6px 12px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .flow-screen.ok     { border-color: #86efac; background: #f0fdf4; }
+  .flow-screen.warn   { border-color: #fde68a; background: #fffbeb; }
+  .flow-screen.dead   { border-color: #fca5a5; background: #fef2f2; }
+  .flow-arrow { color: #9ca3af; font-size: 16px; }
+  .flow-note  { font-size: 11px; color: #57606a; margin-top: 2px; padding-left: 4px; }
+
+  /* Pills list */
+  .pill-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 20px; padding: 3px 12px; font-size: 12px; }
+
+  ul.check { list-style: none; padding: 0; }
+  ul.check li { padding: 5px 0 5px 22px; position: relative; border-bottom: 1px solid #f3f4f6; }
+  ul.check li:last-child { border-bottom: none; }
+  ul.check li::before { position: absolute; left: 0; top: 5px; }
+  ul.check li.ok::before    { content: "✓"; color: #16a34a; font-weight: 700; }
+  ul.check li.fail::before  { content: "✕"; color: #dc2626; font-weight: 700; }
+  ul.check li.warn::before  { content: "⚠"; color: #d97706; }
+  ul.check li.info::before  { content: "ℹ"; color: #3b82d4; }
+
+  .section-desc { color: #57606a; font-size: 13px; margin-bottom: 14px; margin-top: -6px; }
+
+  .footer-line { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="page-header">
+    <h1>Vaada Frontend — Milestone Health Check</h1>
+    <p class="meta">Scanned: November 28, 2026  ·  Branch: main  ·  Stack: React 19 · Vite 8 · TypeScript 6 · localStorage data layer</p>
+    <div class="badge-row">
+      <span class="badge fail">11 ESLint errors</span>
+      <span class="badge warn">1 ESLint warning</span>
+      <span class="badge pass">0 TypeScript errors</span>
+      <span class="badge info">1 empty file (PublicConfirmation.tsx)</span>
+      <span class="badge info">3 unused dependencies</span>
+    </div>
+  </div>
+
+  
+  <div class="summary-grid">
+    <div class="summary-box">
+      <div class="label">Lint Errors</div>
+      <div class="value red">11</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">TypeScript Errors</div>
+      <div class="value green">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">Screens</div>
+      <div class="value blue">9</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">Flow Dead-Ends</div>
+      <div class="value amber">3</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">Mock/Test Code</div>
+      <div class="value amber">2</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">Empty Files</div>
+      <div class="value amber">1</div>
+    </div>
+  </div>
+
+  
+  <h2>Screen Flow Map</h2>
+  <p class="section-desc">All 9 screen states routed via a single switch in <code>App.tsx</code>. No React Router — navigation is managed entirely by in-memory state.</p>
+
+  <div class="flow-container">
+    <div class="flow-row">
+      <div class="flow-screen ok">home (onboarding)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">create</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">review</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">receipt</div>
+    </div>
+    <div class="flow-note">Main creation flow — works end-to-end (mocked extraction + localStorage save)</div>
+
+    <div class="flow-row" style="margin-top:14px">
+      <div class="flow-screen ok">receipt</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">details</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">modify</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen warn">details (broken back)</div>
+    </div>
+    <div class="flow-note">⚠ After ModificationReview calls <code>onComplete()</code>, the screen goes to "details" but <code>detailsId</code> is still set from the previous navigation — works by coincidence, not by design.</div>
+
+    <div class="flow-row" style="margin-top:14px">
+      <div class="flow-screen ok">history</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">details</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen dead">details → back → history ✓</div>
+    </div>
+
+    <div class="flow-row" style="margin-top:14px">
+      <div class="flow-screen dead">dashboard</div>
+      <span class="flow-arrow">→</span>
+      <span style="font-size:12px;color:#dc2626">⚠ dashboard is a declared screen but can NEVER be reached — no navigation leads to it</span>
+    </div>
+    <div class="flow-note">The app skips dashboard entirely: returning users land on "create", not "dashboard". There is no path from any screen to dashboard.</div>
+
+    <div class="flow-row" style="margin-top:14px">
+      <div class="flow-screen ok">?confirm=ID (deep link)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">confirm</div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-screen ok">?modify=ID (deep link)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-screen ok">modify</div>
+    </div>
+    <div class="flow-note">URL-param deep links work correctly on initial load.</div>
+  </div>
+
+  
+  <h2>ESLint Errors (11 errors, 1 warning)</h2>
+  <p class="section-desc">Run <code>npm run lint</code> to reproduce. All are actionable fixes.</p>
+
+  <table>
+    <thead>
+      <tr><th>File</th><th>Issue</th><th>Severity</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>App.tsx:118</code></td>
+        <td><code>setConfirmAgreementId()</code> and <code>setModificationAgreementId()</code> called synchronously inside <code>useEffect</code> — triggers cascading renders (<code>react-hooks/set-state-in-effect</code>)</td>
+        <td><span class="sev sev-high">HIGH</span></td>
+      </tr>
+      <tr>
+        <td><code>AgreementDetails.tsx:45</code></td>
+        <td><code>loadAgreement()</code> called directly inside <code>useEffect</code> body — same cascading setState rule violation. Also missing dependency warning on <code>loadAgreement</code>.</td>
+        <td><span class="sev sev-high">HIGH</span></td>
+      </tr>
+      <tr>
+        <td><code>CreateAgreement.tsx:66–67</code></td>
+        <td>Two <code>window as any</code> casts for <code>SpeechRecognition</code> / <code>webkitSpeechRecognition</code> — should use a typed declaration instead of <code>any</code></td>
+        <td><span class="sev sev-med">MED</span></td>
+      </tr>
+      <tr>
+        <td><code>ModificationReview.tsx:138–162</code></td>
+        <td>Six <code>any</code> casts across the same <code>SpeechRecognition</code> pattern — same fix needed as above</td>
+        <td><span class="sev sev-med">MED</span></td>
+      </tr>
+      <tr>
+        <td><code>agreementService.ts:123</code></td>
+        <td><code>record: any</code> in <code>getStoredAgreements()</code> map callback — should be typed as <code>StoredAgreement</code> (or at least <code>unknown</code> + type guard)</td>
+        <td><span class="sev sev-med">MED</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+  <h2>Working State Limitations</h2>
+  <p class="section-desc">What works, what is mocked, and what is structurally incomplete.</p>
+
+  <ul class="check">
+    <li class="ok">Voice recording — <code>useVoiceRecorder</code> correctly requests mic, records, pauses, resumes, stops, and cleans up URLs on unmount.</li>
+    <li class="ok">Agreement extraction — <code>extractAgreement()</code> is a local mock (1 s delay). Returns fully-populated data only if the transcript contains "motor"; otherwise returns empty fields with all 4 missing. Good for demo.</li>
+    <li class="ok">Agreement save / receipt — saves to <code>localStorage</code> with a unique ID and generates a shareable <code>?confirm=</code> URL. Receipt display is complete.</li>
+    <li class="ok">Confirm / Decline — deep-link confirmation works. Status transitions (pending → confirmed/declined/modification_requested) are all handled.</li>
+    <li class="ok">Modification flow — request → review → revise or reject is fully implemented in localStorage.</li>
+    <li class="ok">Timeline events — all state transitions write events; <code>AgreementDetails</code> renders them sorted by date.</li>
+    <li class="ok">Disagreement — any non-completed agreement can have a disagreement raised; status becomes "disputed".</li>
+    <li class="warn">Transcription API — calls <code>/api/voice/transcribe</code> which must be proxied to a backend. Without a backend, clicking "Transcribe recording" always fails. The <strong>"Use sample transcript (testing only)"</strong> button is a debug artifact left in production code.</li>
+    <li class="warn">AI extraction — <code>extractAgreement()</code> is entirely mocked locally. No real NLP/AI call is wired up. The "AI GENERATED SUMMARY" label on the review screen is misleading for a milestone demo unless this is intentional.</li>
+    <li class="warn">Language selection — user picks English / Kannada / Hindi during onboarding. The language code is passed to <code>transcribeAudio</code> and <code>SpeechRecognition.lang</code>, but <strong>the UI itself is not localised</strong> — all labels, headings, and copy are hardcoded English. <code>i18next</code> and <code>react-i18next</code> are installed as dependencies but never imported or used anywhere.</li>
+    <li class="fail">Dashboard screen — declared as a screen type and rendered correctly, but <strong>no navigation path leads to it</strong>. Returning users (who have completed onboarding) land directly on "create". There is no way for a user to reach "dashboard" in normal use.</li>
+    <li class="fail">PublicConfirmation.tsx — the file is completely empty (1 byte). It is not imported anywhere and can be removed or is a placeholder for a future page.</li>
+    <li class="fail">Confirm flow post-action — after the second party confirms/declines/requests modification, the <code>ConfirmAgreement</code> page shows a status card but provides <strong>no way to navigate away</strong>. There is no "back" button, no "go to home" link, and no routing prop passed. The user is stuck on that screen.</li>
+    <li class="warn">ModificationReview back navigation — <code>onComplete</code> routes to <code>setScreen("details")</code> in App.tsx, which works because <code>detailsId</code> happens to still be set. This is fragile; if reached via the <code>?modify=</code> deep link (where <code>detailsId</code> is null), it renders "Agreement not found."</li>
+    <li class="warn">AgreementHistory — no error state. If <code>getAllAgreements()</code> throws (e.g. corrupted localStorage), the loading spinner never resolves and no feedback is shown.</li>
+    <li class="info">Disagreement available on any non-completed status — a "pending" agreement (not yet confirmed by both parties) can have a disagreement raised against it. This may not be intentional business logic.</li>
+    <li class="info">Only the creator sees agreements in history — all agreements are stored on a single device in <code>localStorage</code>. The second party (who receives a link) cannot see their confirmed agreements anywhere unless they are on the same device.</li>
+  </ul>
+
+  
+  <h2>Architecture Notes</h2>
+  <ul class="check">
+    <li class="ok">TypeScript builds cleanly — zero type errors (<code>tsc -b --noEmit</code>).</li>
+    <li class="ok">Component split is clean — pages, components, hooks, services, and types are well-separated.</li>
+    <li class="ok">URL object memory leaks are handled — <code>useVoiceRecorder</code> revokes blob URLs on reset and unmount.</li>
+    <li class="ok">Active flag pattern correctly prevents setState on unmounted components in <code>ReviewAgreement</code>, <code>ConfirmAgreement</code>, and <code>ModificationReview</code>.</li>
+    <li class="warn">No React Router — navigation is managed by a <code>Screen</code> union type and a <code>switch</code> in <code>App.tsx</code>. The browser URL never changes after initial load. Deep links only work on the first load; navigating away breaks the URL. Browser back/forward buttons do nothing.</li>
+    <li class="warn">All state lives in <code>App.tsx</code> prop-drilled down. As more screens are added this will become difficult to maintain. No context, no state manager. <code>react-i18next</code> (which needs a provider) is installed but unused.</li>
+    <li class="info">3 installed dependencies are unused: <code>axios</code> (all fetches use native <code>fetch</code>), <code>i18next</code>, and <code>react-i18next</code>. <code>lucide-react</code> and <code>react-router-dom</code> are also installed but not imported in any source file.</li>
+    <li class="info">The <code>context/</code> and <code>utils/</code> directories exist but are empty — no files inside them.</li>
+    <li class="info"><code>window.confirm()</code> is used for destructive action confirmations (confirm, decline, reject, send revision). This is functional but blocks the main thread and cannot be styled. Custom modal dialogs would be more appropriate for a production release.</li>
+    <li class="info"><code>alert()</code> is used for copy-to-clipboard feedback in <code>AgreementReceipt</code>. Same concern.</li>
+  </ul>
+
+  
+  <h2>Pre-Push Checklist</h2>
+  <p class="section-desc">Items to address before or note in the milestone tag.</p>
+
+  <table>
+    <thead>
+      <tr><th>Priority</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="sev sev-high">Must fix</span></td><td>Remove the <strong>"Use sample transcript (testing only)"</strong> button from <code>CreateAgreement.tsx</code> — or gate it behind a dev-only flag (<code>import.meta.env.DEV</code>)</td></tr>
+      <tr><td><span class="sev sev-high">Must fix</span></td><td>Fix the 11 ESLint errors — particularly the <code>setState-in-effect</code> violations in <code>App.tsx</code> and <code>AgreementDetails.tsx</code> (derive initial state from URL params directly in <code>useState</code> initialiser instead of an effect)</td></tr>
+      <tr><td><span class="sev sev-high">Must fix</span></td><td>Add a navigation escape from <code>ConfirmAgreement</code> after the user responds — at minimum a "Back to Home" button or a passed <code>onDone</code> callback</td></tr>
+      <tr><td><span class="sev sev-med">Should fix</span></td><td>Either wire up or remove the <strong>dashboard</strong> screen — currently unreachable. Consider making it the post-onboarding landing and adding a nav bar</td></tr>
+      <tr><td><span class="sev sev-med">Should fix</span></td><td>Fix <code>ModificationReview → onComplete</code> to pass the <code>agreementId</code> so the details screen always has a valid ID, regardless of deep-link or in-app navigation</td></tr>
+      <tr><td><span class="sev sev-med">Should fix</span></td><td>Add an error state to <code>AgreementHistory</code> for failed <code>getAllAgreements()</code> calls</td></tr>
+      <tr><td><span class="sev sev-low">Nice to have</span></td><td>Remove or stub the 5 unused package dependencies (<code>axios</code>, <code>i18next</code>, <code>react-i18next</code>, <code>lucide-react</code>, <code>react-router-dom</code>) to keep the bundle clean</td></tr>
+      <tr><td><span class="sev sev-low">Nice to have</span></td><td>Delete or implement <code>PublicConfirmation.tsx</code> — it's an empty file tracked by git</td></tr>
+      <tr><td><span class="sev sev-low">Nice to have</span></td><td>Replace <code>window.confirm()</code> / <code>alert()</code> with inline UI feedback for a production-quality feel</td></tr>
+      <tr><td><span class="sev sev-info">Document</span></td><td>Add a <strong>MILESTONE.md</strong> note stating that extraction is mocked, the data layer is localStorage-only, and the backend API (<code>/api/voice/transcribe</code>) is a future integration point</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer-line">Made with IBM Bob</div>
+</div>
+</body>
+</html>

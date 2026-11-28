@@ -1,0 +1,236 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.onboarding {
+  min-height: 100vh;
+  background: #080808;
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  padding: 32px 20px;
+  font-family: Arial, sans-serif;
+}
+
+.onboarding-content {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  margin-bottom: 35px;
+}
+
+.logo-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #19ad48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.brand h1 {
+  font-size: 30px;
+  margin: 10px 0 4px;
+}
+
+.brand p,
+.description,
+.helper-text {
+  color: #aaaaaa;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.progress {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 35px;
+}
+
+.progress-step {
+  height: 5px;
+  flex: 1;
+  border-radius: 10px;
+  background: #353535;
+}
+
+.progress-step.active {
+  background: #19ad48;
+}
+
+.step-label {
+  color: #19c65a;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.onboarding h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 15px 0 12px;
+}
+
+.description {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.language-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.language-option {
+  background: transparent;
+  color: white;
+  border: none;
+  border-bottom: 1px solid #414141;
+  padding: 20px 8px;
+  font-size: 17px;
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+}
+
+.language-option.selected {
+  color: #20c65a;
+}
+
+.radio {
+  font-size: 20px;
+}
+
+.onboarding label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.onboarding input {
+  width: 100%;
+  padding: 17px;
+  background: #1b1b1b;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+}
+
+.onboarding input:focus {
+  border-color: #19ad48;
+}
+
+.helper-text {
+  font-size: 12px;
+}
+
+.explanation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.explanation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.explanation-icon {
+  background: #173e26;
+  color: #28ce62;
+  min-width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.explanation-item h3 {
+  font-size: 16px;
+  margin: 2px 0 5px;
+}
+
+.explanation-item p {
+  color: #aaaaaa;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.notice {
+  background: #191919;
+  border-left: 3px solid #19ad48;
+  padding: 14px;
+  margin-top: 25px;
+  color: #bbbbbb;
+  font-size: 13px;
+  line-height: 1.6;
+  border-radius: 5px;
+}
+
+.onboarding-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 35px;
+}
+
+.primary-button,
+.back-button {
+  padding: 16px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.primary-button {
+  flex: 1;
+  border: none;
+  background: #19ad48;
+  color: white;
+}
+
+.primary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.back-button {
+  background: transparent;
+  border: 1px solid #555;
+  color: white;
+  padding-left: 25px;
+  padding-right: 25px;
+}
+
+@media (min-width: 600px) {
+  .onboarding {
+    align-items: center;
+  }
+
+  .onboarding-content {
+    min-height: 650px;
+    padding: 30px;
+    border: 1px solid #292929;
+    border-radius: 20px;
+  }
+}
