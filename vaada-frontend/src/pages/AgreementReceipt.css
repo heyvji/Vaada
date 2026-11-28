@@ -1,0 +1,289 @@
+
+.receipt-page {
+  min-height: 100vh;
+  background: #080b09;
+  color: #f4f7f4;
+  padding: 24px 16px 50px;
+  font-family: inherit;
+}
+
+.receipt-header {
+  max-width: 620px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.receipt-logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: #42d982;
+}
+
+.receipt-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #a2b2a7;
+}
+
+.receipt-content {
+  width: 100%;
+  max-width: 560px;
+  margin: 40px auto 0;
+}
+
+.receipt-success-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #153c27;
+  color: #55e994;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  margin-bottom: 20px;
+}
+
+.receipt-intro h1 {
+  font-size: clamp(27px, 5vw, 34px);
+  margin: 0 0 10px;
+}
+
+.receipt-intro p {
+  color: #a6b2aa;
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+
+.receipt-id-card {
+  background: #132019;
+  border: 1px solid #28523a;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.receipt-id-card span,
+.receipt-field label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #91a398;
+  margin-bottom: 10px;
+}
+
+.receipt-id-card strong {
+  display: block;
+  font-size: 21px;
+  color: #5be995;
+  overflow-wrap: anywhere;
+}
+
+.copy-id {
+  background: transparent;
+  border: none;
+  color: #75e9a3;
+  padding: 12px 0 0;
+  cursor: pointer;
+}
+
+.receipt-details {
+  background: #111713;
+  border: 1px solid #26342b;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.receipt-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.receipt-section-heading h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.receipt-section-heading span {
+  color: #65df96;
+  font-size: 11px;
+}
+
+.receipt-field {
+  margin-bottom: 23px;
+}
+
+.receipt-field p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.receipt-amount {
+  color: #56e993;
+  font-size: 23px !important;
+  font-weight: 700;
+}
+
+.receipt-two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.receipt-conditions {
+  padding-left: 20px;
+  line-height: 1.8;
+  color: #e1e9e3;
+}
+
+.receipt-divider {
+  border-top: 1px solid #304037;
+  margin: 10px 0 20px;
+}
+
+.receipt-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 17px;
+  font-size: 13px;
+}
+
+.receipt-meta span {
+  color: #9ba99f;
+}
+
+.receipt-meta strong {
+  text-align: right;
+}
+
+.receipt-status {
+  color: #e8c36d;
+}
+
+.receipt-status.confirmed {
+  color: #58e996;
+}
+
+.receipt-status.declined {
+  color: #ff7777;
+}
+
+.receipt-notice {
+  display: flex;
+  gap: 12px;
+  padding: 15px 0;
+  color: #9ba99f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.receipt-notice p {
+  margin: 0;
+}
+
+.receipt-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.receipt-actions button {
+  width: 100%;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.receipt-share-btn {
+  background: #38d879;
+  color: #07130b;
+  border: none;
+}
+
+.receipt-download-btn {
+  background: transparent;
+  border: 1px solid #3b5545;
+  color: #e8f2eb;
+}
+
+.receipt-home-btn {
+  background: transparent;
+  border: none;
+  color: #a7b5aa;
+}
+
+.receipt-actions button:focus-visible,
+.copy-id:focus-visible {
+  outline: 2px solid #65e99b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .receipt-page {
+    padding: 20px 14px 35px;
+  }
+
+  .receipt-content {
+    margin-top: 30px;
+  }
+
+  .receipt-details {
+    padding: 17px;
+  }
+
+  .receipt-id-card strong {
+    font-size: 18px;
+  }
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .receipt-page {
+    background: white !important;
+    color: black !important;
+    padding: 10px;
+  }
+
+  .receipt-actions,
+  .copy-id {
+    display: none !important;
+  }
+
+  .receipt-details,
+  .receipt-id-card {
+    background: white !important;
+    border: 1px solid #ccc;
+    color: black !important;
+    break-inside: avoid;
+  }
+
+  .receipt-field p,
+  .receipt-section-heading h2,
+  .receipt-meta strong,
+  .receipt-id-card strong {
+    color: black !important;
+  }
+
+  .receipt-field label,
+  .receipt-meta span {
+    color: #555 !important;
+  }
+
+  .receipt-notice {
+    color: #555 !important;
+  }
+}

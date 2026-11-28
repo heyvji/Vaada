@@ -1,0 +1,311 @@
+
+.create-agreement {
+  min-height: 100vh;
+  background: #080808;
+  color: #fff;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+
+.create-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 500px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.vaada-brand {
+  font-size: 25px;
+  font-weight: bold;
+  color: #19bd50;
+}
+
+.step-indicator {
+  font-size: 13px;
+  color: #999;
+}
+
+.voice-content {
+  width: 100%;
+  max-width: 500px;
+  margin: 55px auto 30px;
+  flex: 1;
+}
+
+.voice-heading {
+  text-align: center;
+}
+
+.voice-heading h1 {
+  font-size: clamp(27px, 7vw, 36px);
+  margin-bottom: 12px;
+}
+
+.voice-heading p {
+  color: #999;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.voice-recorder {
+  text-align: center;
+  margin-top: 45px;
+}
+
+.recording-status {
+  color: #aaa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  background: #777;
+  border-radius: 50%;
+}
+
+.status-dot.live {
+  background: #ff4444;
+  animation: pulse 1s infinite;
+}
+
+.status-dot.paused {
+  background: #e5ad35;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.waveform {
+  height: 105px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 35px 0 20px;
+}
+
+.wave-bar {
+  width: 4px;
+  max-height: 85px;
+  border-radius: 10px;
+  background: linear-gradient(
+    to top,
+    #2678ff,
+    #9845ff,
+    #ff487b,
+    #ff9a20
+  );
+  transform-origin: center;
+}
+
+.wave-bar.animated {
+  animation: wave 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.recording-time {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: #ddd;
+  margin-bottom: 28px;
+}
+
+.microphone-button {
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  border: 8px solid #173d25;
+  background: #19bd50;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
+  box-shadow: 0 0 0 12px rgba(25, 189, 80, 0.09);
+  transition: transform 0.2s;
+}
+
+.microphone-button:active {
+  transform: scale(0.94);
+}
+
+.microphone-button.recording {
+  background: #d93636;
+  border-color: #502020;
+  box-shadow: 0 0 0 12px rgba(217, 54, 54, 0.12);
+}
+
+.mic-hint {
+  color: #999;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+.stop-button,
+.retry-button {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 25px;
+  padding: 12px 25px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.audio-preview {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.audio-preview p {
+  color: #bbb;
+  font-size: 14px;
+}
+
+.audio-preview audio {
+  width: 100%;
+  max-width: 320px;
+}
+
+.transcribe-section {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.transcribe-button,
+.continue-button {
+  width: 100%;
+  padding: 16px;
+  background: #19bd50;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.transcribe-button:disabled,
+.continue-button:disabled,
+.voice-edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.transcript-section {
+  margin-top: 40px;
+  padding: 20px;
+  border: 1px solid #292929;
+  border-radius: 16px;
+  background: #111;
+}
+
+.transcript-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.transcript-heading h2 {
+  font-size: 19px;
+}
+
+.transcript-heading span {
+  font-size: 12px;
+  color: #19bd50;
+}
+
+.transcript-section textarea {
+  width: 100%;
+  min-height: 145px;
+  resize: vertical;
+  padding: 15px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #1b1b1b;
+  color: white;
+  font: inherit;
+  line-height: 1.6;
+}
+
+.voice-edit-button {
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 25px;
+  color: white;
+  padding: 12px 18px;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+.edit-hint {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.continue-button {
+  margin-top: 20px;
+}
+
+.error-message {
+  color: #ff6868;
+  font-size: 13px;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+.create-footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  padding: 20px 0;
+}
+
+@media (max-width: 380px) {
+  .waveform {
+    gap: 3px;
+  }
+
+  .wave-bar {
+    width: 3px;
+  }
+
+  .microphone-button {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+.mock-button {
+  margin-top: 15px;
+  background: transparent;
+  color: #aaa;
+  border: 1px dashed #666;
+  padding: 12px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 13px;
+}

@@ -1,0 +1,77 @@
+
+.history-page {
+  min-height: 100vh;
+  background: #080b09;
+  color: #f4f7f4;
+  padding: 24px 18px;
+  max-width: 760px;
+  margin: auto;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.history-header button {
+  color: #aab5ad;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.history-page h1 {
+  font-size: 32px;
+}
+
+.history-subtitle {
+  color: #89968d;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.history-list {
+  display: grid;
+  gap: 13px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: #111713;
+  border: 1px solid #25332a;
+  border-radius: 15px;
+  padding: 18px;
+  color: white;
+  cursor: pointer;
+}
+
+.history-item h2 {
+  font-size: 16px;
+  margin: 0 0 7px;
+}
+
+.history-item p,
+.history-item small {
+  color: #89968d;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.history-status {
+  color: #55e994;
+  font-size: 11px;
+  text-transform: capitalize;
+  text-align: right;
+}
+
+.history-error {
+  color: #ff8585;
+  font-size: 14px;
+  margin-top: 20px;
+}
