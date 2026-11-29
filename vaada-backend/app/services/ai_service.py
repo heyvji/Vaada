@@ -11,6 +11,8 @@ load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+MAX_INPUT_CHARS = 5_000
+MAX_OUTPUT_TOKENS = 512
 if not API_KEY:
     raise RuntimeError("GEMINI_API_KEY is missing from .env")
 
@@ -57,6 +59,9 @@ async def extract_agreement(
     if not transcript or not transcript.strip():
         raise ValueError("Transcript cannot be empty")
 
+    if len(transcript) > MAX_INPUT_CHARS:
+        raise ValueError(f"Transcript exceeds the {MAX_INPUT_CHARS} character limit")
+
     reference_date = date.today().isoformat()
 
     prompt = f"""
@@ -78,6 +83,7 @@ Use null for missing or uncertain fields.
             "response_mime_type": "application/json",
             "response_schema": AgreementExtraction,
             "temperature": 0,
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
         },
     )
 

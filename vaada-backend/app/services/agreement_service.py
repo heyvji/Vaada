@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import text, update, table, column
 
 from app.schemas.agreement import AgreementCreate, AgreementUpdate
 
@@ -97,23 +97,21 @@ class AgreementService:
         if not set(values).issubset(allowed_fields):
             raise ValueError("Invalid agreement update fields")
 
-        values["agreement_id"] = agreement_id
-
-        set_clause = ", ".join(
-            f"{field} = :{field}"
-            for field in values
-            if field != "agreement_id"
+        agreements_table = table(
+            "agreements",
+            *[column(f) for f in allowed_fields],
+            column("id")
         )
 
-        query = text(f"""
-            UPDATE agreements
-            SET {set_clause}
-            WHERE id = :agreement_id
-            RETURNING *
-        """)
+        query = (
+            update(agreements_table)
+            .where(agreements_table.c.id == agreement_id)
+            .values(**values)
+            .returning(text("*"))
+        )
 
         try:
-            result = db.execute(query, values)
+            result = db.execute(query)
             agreement = result.mappings().first()
 
             if agreement is None:

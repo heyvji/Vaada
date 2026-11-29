@@ -28,8 +28,8 @@ class SpeechService:
         if not audio_data:
             raise ValueError("Audio file is empty")
 
-        # Preserve the original audio extension
-        suffix = Path(filename or "recording.wav").suffix.lower()
+        # Preserve the original audio extension, strip any path components
+        suffix = Path(Path(filename or "recording.wav").name).suffix.lower()
 
         allowed_formats = {".wav", ".mp3", ".ogg", ".m4a", ".webm", ".mp4", ".flac"}
 
