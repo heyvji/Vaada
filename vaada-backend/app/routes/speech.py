@@ -1,6 +1,8 @@
 
 import logging
 
+from pathlib import Path
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
 from app.services.speech_service import speech_service
@@ -16,18 +18,34 @@ logger = logging.getLogger(__name__)
 @router.post("/transcribe")
 async def transcribe_audio(audio: UploadFile = File(...)):
 
-    if not audio.content_type or not audio.content_type.startswith("audio/"):
+    ALLOWED_EXTENSIONS = {".wav", ".mp3", ".ogg", ".m4a", ".webm", ".mp4", ".flac"}
+    ALLOWED_CONTENT_TYPES = {
+        "audio/wav", "audio/mpeg", "audio/ogg", "audio/mp4",
+        "audio/webm", "audio/flac", "audio/x-m4a", "video/mp4", "video/webm"
+    }
+
+    ext = Path(audio.filename or "").suffix.lower()
+
+    if ext not in ALLOWED_EXTENSIONS or audio.content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(
             status_code=400,
             detail="Please upload a valid audio file"
         )
 
-    audio_data = await audio.read()
+    MAX_SIZE = 25 * 1024 * 1024  # 25 MB
+
+    audio_data = await audio.read(MAX_SIZE + 1)
 
     if not audio_data:
         raise HTTPException(
             status_code=400,
             detail="Audio file is empty"
+        )
+
+    if len(audio_data) > MAX_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Audio file exceeds the 25 MB limit"
         )
 
     try:

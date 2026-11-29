@@ -1,7 +1,7 @@
 
 import os
 import secrets
-import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
@@ -15,7 +15,10 @@ class InvitationService:
 
     @staticmethod
     def _hash_token(token: str) -> str:
-        return hashlib.sha256(token.encode("utf-8")).hexdigest()
+        secret = os.getenv("TOKEN_HMAC_SECRET", "").encode("utf-8")
+        if not secret:
+            raise RuntimeError("TOKEN_HMAC_SECRET is missing from .env")
+        return hmac.new(secret, token.encode("utf-8"), "sha256").hexdigest()
 
     def create_invitation(self, db: Session, agreement_id: int):
         # Verify agreement exists
