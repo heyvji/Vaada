@@ -5,49 +5,115 @@ import type {
 } from "../types/agreement";
 
 // --------------------------------------------------
-// AGREEMENT EXTRACTION (temporary mock)
+// AGREEMENT EXTRACTION — calls /api/ai/extract
+// Falls back to a blank form if Gemini key is not set (503).
 // --------------------------------------------------
+
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 export async function extractAgreement(
   transcript: string
 ): Promise<ExtractionResult> {
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  let raw: {
+    creator_name?: string | null;
+    other_party_name?: string | null;
+    description?: string;
+    amount?: number | null;
+    deadline?: string | null;
+    language?: string;
+  } | null = null;
 
-  if (transcript.toLowerCase().includes("motor")) {
+  try {
+    const response = await fetch(`${API_BASE}/api/ai/extract`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript, language: "auto" }),
+    });
+
+    if (response.status === 503) {
+      // AI key not configured — degrade gracefully: return blank form
+      // so the user can fill in details manually.
+      return {
+        agreement: {
+          title: "",
+          personInvolved: "",
+          workDescription: transcript,
+          price: null,
+          currency: "INR",
+          deadline: "",
+          conditions: [],
+        },
+        missingFields: ["title", "personInvolved", "price", "deadline"],
+      };
+    }
+
+    if (!response.ok) {
+      throw new Error("AI extraction failed");
+    }
+
+    raw = await response.json();
+  } catch (err) {
+    // Network error — also degrade gracefully
     return {
       agreement: {
-        title: "Motor replacement and delivery",
-        personInvolved: "Ravi",
-        workDescription:
-          "Replace the motor and ensure it is working properly.",
-        price: 1200,
+        title: "",
+        personInvolved: "",
+        workDescription: transcript,
+        price: null,
         currency: "INR",
-        deadline: "Friday",
-        conditions: [
-          "Motor replacement must be completed.",
-          "The replaced motor should be delivered.",
-        ],
+        deadline: "",
+        conditions: [],
       },
-      missingFields: [],
+      missingFields: ["title", "personInvolved", "price", "deadline"],
     };
   }
 
+  if (!raw) {
+    return {
+      agreement: {
+        title: "",
+        personInvolved: "",
+        workDescription: transcript,
+        price: null,
+        currency: "INR",
+        deadline: "",
+        conditions: [],
+      },
+      missingFields: ["title", "personInvolved", "price", "deadline"],
+    };
+  }
+
+  const missing: Array<
+    "title" | "personInvolved" | "workDescription" | "price" | "deadline" | "conditions"
+  > = [];
+
+  const personInvolved = raw.other_party_name ?? "";
+  const workDescription = raw.description ?? "";
+  const price = raw.amount ?? null;
+  const deadline = raw.deadline ?? "";
+
+  // Derive a title: "Agreement with <person>" if we have a name
+  const title = personInvolved
+    ? `Agreement with ${personInvolved}`
+    : "";
+
+  if (!title) missing.push("title");
+  if (!personInvolved) missing.push("personInvolved");
+  if (!workDescription) missing.push("workDescription");
+  if (price === null || price <= 0) missing.push("price");
+  if (!deadline) missing.push("deadline");
+
   return {
     agreement: {
-      title: "",
-      personInvolved: "",
-      workDescription: transcript,
-      price: null,
+      title,
+      personInvolved,
+      workDescription,
+      price,
       currency: "INR",
-      deadline: "",
+      deadline,
       conditions: [],
     },
-    missingFields: [
-      "title",
-      "personInvolved",
-      "price",
-      "deadline",
-    ],
+    missingFields: missing,
   };
 }
 
@@ -159,20 +225,54 @@ function createAgreementEvent(
 }
 
 // --------------------------------------------------
-// CREATE AGREEMENT
+// CREATE AGREEMENT — persists to backend + localStorage
 // --------------------------------------------------
 
 export async function saveAgreement(
   agreement: Agreement
 ): Promise<SaveAgreementResult> {
-  const createdAt = new Date().toISOString();
+  // Map frontend Agreement fields → backend AgreementCreate schema
+  const payload = {
+    creator_name: agreement.title || "Unknown",
+    other_party_name: agreement.personInvolved,
+    description: agreement.workDescription,
+    amount: agreement.price ?? null,
+    deadline: agreement.deadline || null,
+    language: "English",
+    transcript: null as string | null,
+  };
 
+  let backendId: number | null = null;
+  let createdAt = new Date().toISOString();
+
+  try {
+    const response = await fetch(`${API_BASE}/api/agreements/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      backendId = data.agreement?.id ?? null;
+      if (data.agreement?.created_at) {
+        createdAt = data.agreement.created_at;
+      }
+    }
+    // If backend fails we still save locally so the user doesn't lose work.
+  } catch {
+    // Network error — continue with local-only save
+  }
+
+  // Generate a local ID (prefixed so it's distinguishable from backend IDs)
   const randomPart =
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID().slice(0, 8).toUpperCase()
       : Math.random().toString(36).slice(2, 10).toUpperCase();
 
-  const agreementId = `VAA-${Date.now()}-${randomPart}`;
+  const agreementId = backendId
+    ? `VAA-${backendId}`
+    : `VAA-${Date.now()}-${randomPart}`;
 
   const savedRecord: StoredAgreement = {
     agreement_id: agreementId,

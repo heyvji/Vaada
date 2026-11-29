@@ -10,7 +10,7 @@ class NotificationService:
         query = text("""
             INSERT INTO reminders (
                 agreement_id,
-                reminder_date,
+                scheduled_at,
                 message,
                 status
             )
@@ -18,7 +18,7 @@ class NotificationService:
                 :agreement_id,
                 :reminder_date,
                 :message,
-                'scheduled'
+                'pending'
             )
             RETURNING *
         """)
@@ -56,7 +56,7 @@ class NotificationService:
             SELECT *
             FROM reminders
             WHERE agreement_id = :agreement_id
-            ORDER BY reminder_date ASC
+            ORDER BY scheduled_at ASC
         """)
 
         result = db.execute(
@@ -65,49 +65,6 @@ class NotificationService:
         )
 
         return [dict(row) for row in result.mappings().all()]
-
-    def get_due_reminders(self, db: Session):
-
-        query = text("""
-            SELECT *
-            FROM reminders
-            WHERE status = 'scheduled'
-              AND reminder_date <= CURRENT_TIMESTAMP
-            ORDER BY reminder_date ASC
-        """)
-
-        result = db.execute(query)
-
-        return [dict(row) for row in result.mappings().all()]
-
-    def mark_reminder_sent(self, db: Session, reminder_id: int):
-
-        query = text("""
-            UPDATE reminders
-            SET status = 'sent'
-            WHERE id = :reminder_id
-            RETURNING *
-        """)
-
-        try:
-            result = db.execute(
-                query,
-                {"reminder_id": reminder_id}
-            )
-
-            reminder = result.mappings().first()
-
-            if reminder is None:
-                db.rollback()
-                return None
-
-            db.commit()
-
-            return dict(reminder)
-
-        except Exception:
-            db.rollback()
-            raise
 
 
 notification_service = NotificationService()

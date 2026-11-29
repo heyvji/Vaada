@@ -16,6 +16,18 @@ router = APIRouter(
 )
 
 
+@router.get("/")
+async def get_agreements(
+    db: Session = Depends(get_db)
+):
+    agreements = agreement_service.get_all_agreements(db)
+
+    return {
+        "agreements": agreements,
+        "total": len(agreements)
+    }
+
+
 @router.post("/")
 async def create_agreement(
     data: AgreementCreate,
@@ -52,18 +64,6 @@ async def get_agreement(
         )
 
     return agreement
-
-
-@router.get("/")
-async def get_agreements(
-    db: Session = Depends(get_db)
-):
-    agreements = agreement_service.get_all_agreements(db)
-
-    return {
-        "agreements": agreements,
-        "total": len(agreements)
-    }
 
 
 @router.patch("/{agreement_id}")

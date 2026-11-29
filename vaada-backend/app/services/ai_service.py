@@ -1,4 +1,3 @@
-
 import os
 from datetime import date
 from typing import Optional
@@ -9,14 +8,32 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
-API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
 MAX_INPUT_CHARS = 5_000
 MAX_OUTPUT_TOKENS = 512
-if not API_KEY:
-    raise RuntimeError("GEMINI_API_KEY is missing from .env")
 
-client = genai.Client(api_key=API_KEY)
+
+class AIKeyMissingError(RuntimeError):
+    """Raised when GEMINI_API_KEY is not configured."""
+
+
+_client = None
+
+
+def get_client():
+    """Create the Gemini client on first use, never at import time."""
+    global _client
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise AIKeyMissingError(
+            "GEMINI_API_KEY is not set. Add it to .env to enable AI extraction."
+        )
+    if _client is None:
+        _client = genai.Client(api_key=api_key)
+    return _client
+
+
+def get_model() -> str:
+    return os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
 
 
 class AgreementExtraction(BaseModel):
@@ -62,10 +79,10 @@ async def extract_agreement(
     if len(transcript) > MAX_INPUT_CHARS:
         raise ValueError(f"Transcript exceeds the {MAX_INPUT_CHARS} character limit")
 
-    reference_date = date.today().isoformat()
+    client = get_client()  # raises AIKeyMissingError if no key
 
     prompt = f"""
-Reference date: {reference_date}
+Reference date: {date.today().isoformat()}
 Transcript language: {language or "Auto-detect"}
 
 Transcript:
@@ -76,7 +93,7 @@ Use null for missing or uncertain fields.
 """
 
     response = await client.aio.models.generate_content(
-        model=MODEL,
+        model=get_model(),
         contents=prompt,
         config={
             "system_instruction": SYSTEM_PROMPT,
@@ -91,5 +108,4 @@ Use null for missing or uncertain fields.
         raise RuntimeError("Gemini returned an empty response")
 
     extraction = AgreementExtraction.model_validate_json(response.text)
-
     return extraction.model_dump(mode="json")

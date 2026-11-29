@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { useVoiceRecorder } from "../hooks/useVoiceRecorder";
 import { transcribeAudio } from "../services/voiceService";
@@ -9,33 +9,15 @@ interface Props {
   onContinue: (transcript: string) => void;
 }
 
-interface SpeechRecognitionResult {
-  isFinal: boolean;
-  0: { transcript: string };
-}
-
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  onresult: ((event: { results: ArrayLike<SpeechRecognitionResult> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
-
-type SpeechRecognitionWindow = typeof window & {
-  SpeechRecognition?: new () => SpeechRecognitionLike;
-  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-};
-
 function CreateAgreement({ onContinue }: Props) {
   const recorder = useVoiceRecorder();
+  // A second recorder instance used exclusively for the "Edit using voice" button.
+  const editRecorder = useVoiceRecorder();
 
   const [transcript, setTranscript] = useState("");
   const [loading, setLoading] = useState(false);
   const [transcriptionError, setTranscriptionError] = useState("");
-  const [dictating, setDictating] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
 
   const language = (() => {
     try {
@@ -55,68 +37,59 @@ function CreateAgreement({ onContinue }: Props) {
     setTranscriptionError("");
 
     try {
-      const result = await transcribeAudio(
-        recorder.audioBlob,
-        language
-      );
-
+      const result = await transcribeAudio(recorder.audioBlob, language);
       setTranscript(result);
     } catch (error) {
       setTranscriptionError(
-        error instanceof Error
-          ? error.message
-          : "Unable to transcribe audio."
+        error instanceof Error ? error.message : "Unable to transcribe audio."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleVoiceEdit = () => {
-    const win = window as SpeechRecognitionWindow;
-    const SpeechRecognitionConstructor =
-      win.SpeechRecognition || win.webkitSpeechRecognition;
+  // "Edit using voice" — records a short correction clip and appends it to the
+  // existing transcript via the backend (same path as the main recording).
+  const handleVoiceEdit = async () => {
+    setTranscriptionError("");
 
-    if (!SpeechRecognitionConstructor) {
-      setTranscriptionError(
-        "Voice editing is not supported in this browser. Please type your changes."
-      );
+    if (editRecorder.status === "recording") {
+      // Second click: stop recording and transcribe
+      editRecorder.stopRecording();
       return;
     }
 
-    const recognition: SpeechRecognitionLike =
-      new SpeechRecognitionConstructor();
-
-    recognition.lang =
-      language === "kn" ? "kn-IN" :
-      language === "hi" ? "hi-IN" : "en-IN";
-
-    recognition.interimResults = false;
-
-    recognition.onresult = (event) => {
-      const spokenText = Array.from(event.results)
-        .filter((result) => result.isFinal)
-        .map((result) => result[0].transcript)
-        .join(" ");
-
-      setTranscript((previous) =>
-        previous.trim()
-          ? `${previous.trim()} ${spokenText}`
-          : spokenText
-      );
-    };
-
-    recognition.onerror = () => {
-      setTranscriptionError("Voice editing failed. Please try again.");
-      setDictating(false);
-    };
-
-    recognition.onend = () => setDictating(false);
-
-    setTranscriptionError("");
-    setDictating(true);
-    recognition.start();
+    // First click: start recording
+    await editRecorder.startRecording();
   };
+
+  // Once the edit recorder produces a blob, transcribe and append it.
+  const handleEditBlobReady = async (blob: Blob) => {
+    setEditLoading(true);
+    try {
+      const added = await transcribeAudio(blob, language);
+      if (added.trim()) {
+        setTranscript((prev) =>
+          prev.trim() ? `${prev.trim()} ${added.trim()}` : added.trim()
+        );
+      }
+    } catch (error) {
+      setTranscriptionError(
+        error instanceof Error ? error.message : "Voice editing failed. Please try again."
+      );
+    } finally {
+      setEditLoading(false);
+      editRecorder.resetRecording();
+    }
+  };
+
+  // When the edit recorder transitions to "stopped" with a blob, transcribe it.
+  useEffect(() => {
+    if (editRecorder.status === "stopped" && editRecorder.audioBlob) {
+      handleEditBlobReady(editRecorder.audioBlob);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editRecorder.status, editRecorder.audioBlob]);
 
   const handleContinue = () => {
     if (transcript.trim()) {
@@ -207,10 +180,18 @@ function CreateAgreement({ onContinue }: Props) {
             <button
               className="voice-edit-button"
               onClick={handleVoiceEdit}
-              disabled={dictating}
+              disabled={editLoading}
             >
-              {dictating ? "Listening..." : "🎙 Edit using voice"}
+              {editLoading
+                ? "Transcribing..."
+                : editRecorder.status === "recording"
+                ? "⏹ Stop & append"
+                : "🎙 Edit using voice"}
             </button>
+
+            {editRecorder.error && (
+              <p className="error-message">{editRecorder.error}</p>
+            )}
 
             <p className="edit-hint">
               You can type corrections or dictate additional details.

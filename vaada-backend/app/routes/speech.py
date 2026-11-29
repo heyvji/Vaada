@@ -19,14 +19,17 @@ logger = logging.getLogger(__name__)
 async def transcribe_audio(audio: UploadFile = File(...)):
 
     ALLOWED_EXTENSIONS = {".wav", ".mp3", ".ogg", ".m4a", ".webm", ".mp4", ".flac"}
-    ALLOWED_CONTENT_TYPES = {
+    # Accept base MIME types; strip codec params (e.g. "audio/webm;codecs=opus")
+    # before checking, since browsers legitimately append them.
+    ALLOWED_CONTENT_TYPE_PREFIXES = (
         "audio/wav", "audio/mpeg", "audio/ogg", "audio/mp4",
-        "audio/webm", "audio/flac", "audio/x-m4a", "video/mp4", "video/webm"
-    }
+        "audio/webm", "audio/flac", "audio/x-m4a", "video/mp4", "video/webm",
+    )
 
     ext = Path(audio.filename or "").suffix.lower()
+    content_type = (audio.content_type or "").split(";")[0].strip().lower()
 
-    if ext not in ALLOWED_EXTENSIONS or audio.content_type not in ALLOWED_CONTENT_TYPES:
+    if ext not in ALLOWED_EXTENSIONS or not content_type.startswith(ALLOWED_CONTENT_TYPE_PREFIXES):
         raise HTTPException(
             status_code=400,
             detail="Please upload a valid audio file"

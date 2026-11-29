@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mavericks
+      POSTGRES_PASSWORD: teammavericks123
+      POSTGRES_DB: vaada-db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only on the FIRST start, when the volume is empty
+      - ./vaada-backend/database/table_creation.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mavericks -d vaada-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./vaada-backend
+    environment:
+      DATABASE_URL: postgresql://mavericks:teammavericks123@db:5432/vaada-db
+      # ":-" means "use empty if not set", so the app starts without a .env
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SHARE_TOKEN_SECRET: ${SHARE_TOKEN_SECRET:-dev-only-change-me}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./vaada-frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:

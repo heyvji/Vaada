@@ -4,7 +4,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.services.ai_service import extract_agreement
+from app.services.ai_service import extract_agreement, AIKeyMissingError
 
 router = APIRouter(
     prefix="/ai",
@@ -37,6 +37,9 @@ async def extract_agreement_route(data: ExtractionRequest):
             "message": "Agreement extraction successful",
             **result
         }
+    
+    except AIKeyMissingError as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
     except ValueError as e:
         raise HTTPException(

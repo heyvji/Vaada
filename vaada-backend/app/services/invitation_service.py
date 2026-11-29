@@ -1,6 +1,7 @@
 
 import os
 import secrets
+import hashlib
 import hmac
 from datetime import datetime, timedelta, timezone
 
@@ -8,17 +9,18 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 
 class InvitationService:
 
     @staticmethod
     def _hash_token(token: str) -> str:
-        secret = os.getenv("TOKEN_HMAC_SECRET", "").encode("utf-8")
-        if not secret:
-            raise RuntimeError("TOKEN_HMAC_SECRET is missing from .env")
-        return hmac.new(secret, token.encode("utf-8"), "sha256").hexdigest()
+        # Uses SHARE_TOKEN_SECRET (set in docker-compose); falls back to a
+        # constant so the app starts even without the env var, though tokens
+        # generated without the secret won't be verifiable across restarts.
+        secret = os.getenv("SHARE_TOKEN_SECRET", "dev-only-change-me").encode("utf-8")
+        return hmac.new(secret, token.encode("utf-8"), hashlib.sha256).hexdigest()
 
     def create_invitation(self, db: Session, agreement_id: int):
         # Verify agreement exists
@@ -56,7 +58,7 @@ class InvitationService:
             db.commit()
 
             invitation["confirmation_link"] = (
-                f"{FRONTEND_URL}/confirm?token={raw_token}"
+                f"{FRONTEND_URL}/?confirm={raw_token}"
             )
 
             return invitation
@@ -82,12 +84,12 @@ class InvitationService:
                     a.deadline,
                     a.language,
                     a.status AS agreement_status
-            FROM invitations i
-            JOIN agreements a ON a.id = i.agreement_id
-            WHERE i.token = :token
-              AND i.status = 'pending'
-              AND i.expires_at > NOW()
-        """),
+                FROM invitations i
+                JOIN agreements a ON a.id = i.agreement_id
+                WHERE i.token = :token
+                  AND i.status = 'pending'
+                  AND i.expires_at > NOW()
+            """),
             {"token": token_hash}
         )
 
