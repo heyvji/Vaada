@@ -1,24 +1,36 @@
 
+import type { AuthUser } from "../services/authService";
 import "./Dashboard.css";
 
 interface Props {
+  user: AuthUser | null;
   onCreateAgreement: () => void;
   onOpenHistory: () => void;
+  onSignOut: () => void;
 }
 
-function Dashboard({
-  onCreateAgreement,
-  onOpenHistory,
-}: Props) {
+function Dashboard({ user, onCreateAgreement, onOpenHistory, onSignOut }: Props) {
+  const displayName = user?.name ?? (() => {
+    try {
+      const saved = localStorage.getItem("vaada_onboarding");
+      return saved ? JSON.parse(saved).displayName : null;
+    } catch { return null; }
+  })();
+
   return (
     <main className="dashboard-page">
       <header className="dashboard-header">
         <span className="dashboard-brand">Vaada.</span>
-        <span className="dashboard-label">YOUR AGREEMENTS</span>
+        <div className="dashboard-header-right">
+          <span className="dashboard-label">YOUR AGREEMENTS</span>
+          <button className="dashboard-signout" onClick={onSignOut} type="button">
+            Sign out
+          </button>
+        </div>
       </header>
 
       <section className="dashboard-welcome">
-        <p className="dashboard-eyebrow">WELCOME</p>
+        <p className="dashboard-eyebrow">WELCOME{displayName ? `, ${displayName.toUpperCase()}` : ""}</p>
         <h1>Every promise deserves clarity.</h1>
         <p>
           Create an agreement, confirm shared understanding,

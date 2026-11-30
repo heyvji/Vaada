@@ -9,6 +9,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       # Runs only on the FIRST start, when the volume is empty
       - ./vaada-backend/database/table_creation.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./vaada-backend/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mavericks -d vaada-db"]
       interval: 5s
@@ -22,6 +23,7 @@ services:
       # ":-" means "use empty if not set", so the app starts without a .env
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       SHARE_TOKEN_SECRET: ${SHARE_TOKEN_SECRET:-dev-only-change-me}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-prod}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       CORS_ORIGINS: http://localhost:3000,http://localhost:5173
     depends_on:

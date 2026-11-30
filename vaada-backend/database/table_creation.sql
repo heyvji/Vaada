@@ -1,3 +1,13 @@
+-- Users table
+CREATE TABLE users (
+    id              SERIAL PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    email           VARCHAR(255) NOT NULL UNIQUE,
+    password_hash   TEXT NOT NULL,
+    language        VARCHAR(10)  DEFAULT 'en',
+    created_at      TIMESTAMPTZ  DEFAULT NOW()
+);
+
 -- Agreements table (flat structure matching the service layer)
 CREATE TABLE agreements (
     id              SERIAL PRIMARY KEY,
@@ -17,8 +27,8 @@ CREATE TABLE agreements (
 CREATE TABLE invitations (
     id            SERIAL PRIMARY KEY,
     agreement_id  INTEGER NOT NULL REFERENCES agreements(id) ON DELETE CASCADE,
-    token         TEXT NOT NULL UNIQUE,          -- stored as HMAC-SHA256 hex
-    status        VARCHAR(20) DEFAULT 'pending', -- pending | confirmed | rejected
+    token         TEXT NOT NULL UNIQUE,
+    status        VARCHAR(20) DEFAULT 'pending',
     expires_at    TIMESTAMPTZ NOT NULL,
     created_at    TIMESTAMPTZ DEFAULT NOW()
 );

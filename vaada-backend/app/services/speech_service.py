@@ -3,7 +3,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from faster_whisper import WhisperModel
+
+class WhisperUnavailableError(RuntimeError):
+    """Raised when faster-whisper / ctranslate2 cannot be loaded."""
 
 
 class SpeechService:
@@ -13,13 +15,25 @@ class SpeechService:
 
     def load_model(self):
         if self.model is None:
-            model_size = os.getenv("WHISPER_MODEL", "base")
+            # Import lazily — ctranslate2 (faster-whisper's native dep) may not
+            # be present in all environments (e.g. CPU without AVX2, slim images).
+            # Raise WhisperUnavailableError so callers can degrade gracefully.
+            try:
+                from faster_whisper import WhisperModel
+            except (ImportError, Exception) as exc:
+                raise WhisperUnavailableError(
+                    "Audio transcription is not available in this environment. "
+                    "Please type your agreement text manually."
+                ) from exc
 
-            self.model = WhisperModel(
-                model_size,
-                device="cpu",
-                compute_type="int8"
-            )
+            model_size = os.getenv("WHISPER_MODEL", "base")
+            try:
+                self.model = WhisperModel(model_size, device="cpu", compute_type="int8")
+            except Exception as exc:
+                raise WhisperUnavailableError(
+                    "Audio transcription model failed to load. "
+                    "Please type your agreement text manually."
+                ) from exc
 
         return self.model
 
@@ -28,9 +42,7 @@ class SpeechService:
         if not audio_data:
             raise ValueError("Audio file is empty")
 
-        # Preserve the original audio extension, strip any path components
         suffix = Path(Path(filename or "recording.wav").name).suffix.lower()
-
         allowed_formats = {".wav", ".mp3", ".ogg", ".m4a", ".webm", ".mp4", ".flac"}
 
         if suffix not in allowed_formats:
@@ -39,31 +51,20 @@ class SpeechService:
         temp_path = None
 
         try:
-            with tempfile.NamedTemporaryFile(
-                suffix=suffix,
-                delete=False
-            ) as temp_file:
-
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
                 temp_file.write(audio_data)
                 temp_path = temp_file.name
 
-            model = self.load_model()
+            model = self.load_model()  # may raise WhisperUnavailableError
 
-            segments, info = model.transcribe(
-                temp_path,
-                language=language,
-                beam_size=5
-            )
+            segments, info = model.transcribe(temp_path, language=language, beam_size=5)
 
-            transcript = " ".join(
-                segment.text.strip()
-                for segment in segments
-            )
+            transcript = " ".join(segment.text.strip() for segment in segments)
 
             return {
                 "transcript": transcript,
                 "detected_language": info.language,
-                "language_probability": info.language_probability
+                "language_probability": info.language_probability,
             }
 
         finally:

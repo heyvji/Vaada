@@ -42,6 +42,14 @@
   letter-spacing: 1px;
 }
 
+.ai-label--manual {
+  color: #888;
+}
+
+.ai-label--partial {
+  color: #e0a832;
+}
+
 .review-intro h1 {
   font-size: clamp(28px, 6vw, 36px);
   margin: 12px 0;

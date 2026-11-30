@@ -231,15 +231,17 @@ function createAgreementEvent(
 export async function saveAgreement(
   agreement: Agreement
 ): Promise<SaveAgreementResult> {
-  // Map frontend Agreement fields → backend AgreementCreate schema
+  // Map frontend Agreement fields → backend AgreementCreate schema.
+  // Backend requires min_length=1 on creator_name, other_party_name, description
+  // so we provide safe fallbacks for fields the user may not have filled yet.
   const payload = {
-    creator_name: agreement.title || "Unknown",
-    other_party_name: agreement.personInvolved,
-    description: agreement.workDescription,
-    amount: agreement.price ?? null,
-    deadline: agreement.deadline || null,
-    language: "English",
-    transcript: null as string | null,
+    creator_name:      agreement.title?.trim()            || "Unnamed agreement",
+    other_party_name:  agreement.personInvolved?.trim()   || "Other party",
+    description:       agreement.workDescription?.trim()  || "No description provided",
+    amount:            agreement.price ?? null,
+    deadline:          agreement.deadline?.trim()         || null,
+    language:          "English",
+    transcript:        null as string | null,
   };
 
   let backendId: number | null = null;

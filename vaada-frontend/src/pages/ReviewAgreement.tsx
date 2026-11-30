@@ -172,11 +172,20 @@ function ReviewAgreement({ transcript, onContinue, saving = false, }: Props) {
 
       <section className="review-content">
         <div className="review-intro">
-          <span className="ai-label">✦ AI GENERATED SUMMARY</span>
+          {missingCount === 0 ? (
+            <span className="ai-label">✦ AI EXTRACTED</span>
+          ) : missingCount >= 4 ? (
+            <span className="ai-label ai-label--manual">✏ FILL IN DETAILS</span>
+          ) : (
+            <span className="ai-label ai-label--partial">◑ PARTIAL EXTRACTION</span>
+          )}
           <h1>Review your agreement</h1>
           <p>
-            We've organised what you said.
-            Check the details and make any corrections.
+            {missingCount >= 4
+              ? "AI extraction was not available — please fill in the details below."
+              : missingCount > 0
+              ? "We extracted some details. Fill in the highlighted fields."
+              : "We've organised what you said. Check the details and make any corrections."}
           </p>
         </div>
 

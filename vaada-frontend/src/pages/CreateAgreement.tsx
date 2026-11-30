@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import VoiceRecorder from "../components/VoiceRecorder";
 import { useVoiceRecorder } from "../hooks/useVoiceRecorder";
-import { transcribeAudio } from "../services/voiceService";
+import { transcribeAudio, TranscriptionUnavailableError } from "../services/voiceService";
 import "./CreateAgreement.css";
 
 interface Props {
@@ -11,13 +11,14 @@ interface Props {
 
 function CreateAgreement({ onContinue }: Props) {
   const recorder = useVoiceRecorder();
-  // A second recorder instance used exclusively for the "Edit using voice" button.
   const editRecorder = useVoiceRecorder();
 
   const [transcript, setTranscript] = useState("");
   const [loading, setLoading] = useState(false);
   const [transcriptionError, setTranscriptionError] = useState("");
   const [editLoading, setEditLoading] = useState(false);
+  // When Whisper is unavailable the user types directly — show the manual textarea immediately.
+  const [manualMode, setManualMode] = useState(false);
 
   const language = (() => {
     try {
@@ -32,38 +33,35 @@ function CreateAgreement({ onContinue }: Props) {
 
   const handleTranscribe = async () => {
     if (!recorder.audioBlob) return;
-
     setLoading(true);
     setTranscriptionError("");
-
     try {
       const result = await transcribeAudio(recorder.audioBlob, language);
       setTranscript(result);
     } catch (error) {
-      setTranscriptionError(
-        error instanceof Error ? error.message : "Unable to transcribe audio."
-      );
+      if (error instanceof TranscriptionUnavailableError) {
+        // Whisper not available — switch to manual entry silently
+        setManualMode(true);
+        setTranscriptionError("");
+      } else {
+        setTranscriptionError(
+          error instanceof Error ? error.message : "Unable to transcribe audio."
+        );
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  // "Edit using voice" — records a short correction clip and appends it to the
-  // existing transcript via the backend (same path as the main recording).
   const handleVoiceEdit = async () => {
     setTranscriptionError("");
-
     if (editRecorder.status === "recording") {
-      // Second click: stop recording and transcribe
       editRecorder.stopRecording();
       return;
     }
-
-    // First click: start recording
     await editRecorder.startRecording();
   };
 
-  // Once the edit recorder produces a blob, transcribe and append it.
   const handleEditBlobReady = async (blob: Blob) => {
     setEditLoading(true);
     try {
@@ -74,16 +72,20 @@ function CreateAgreement({ onContinue }: Props) {
         );
       }
     } catch (error) {
-      setTranscriptionError(
-        error instanceof Error ? error.message : "Voice editing failed. Please try again."
-      );
+      if (error instanceof TranscriptionUnavailableError) {
+        setManualMode(true);
+        setTranscriptionError("Voice editing unavailable — please type below.");
+      } else {
+        setTranscriptionError(
+          error instanceof Error ? error.message : "Voice editing failed."
+        );
+      }
     } finally {
       setEditLoading(false);
       editRecorder.resetRecording();
     }
   };
 
-  // When the edit recorder transitions to "stopped" with a blob, transcribe it.
   useEffect(() => {
     if (editRecorder.status === "stopped" && editRecorder.audioBlob) {
       handleEditBlobReady(editRecorder.audioBlob);
@@ -92,9 +94,7 @@ function CreateAgreement({ onContinue }: Props) {
   }, [editRecorder.status, editRecorder.audioBlob]);
 
   const handleContinue = () => {
-    if (transcript.trim()) {
-      onContinue(transcript.trim());
-    }
+    if (transcript.trim()) onContinue(transcript.trim());
   };
 
   return (
@@ -107,62 +107,74 @@ function CreateAgreement({ onContinue }: Props) {
       <section className="voice-content">
         <div className="voice-heading">
           <h1>Let's make a Vaada.</h1>
-          <p>
-            Speak naturally. Tell us what both of you have agreed on.
-          </p>
+          <p>Speak naturally. Tell us what both of you have agreed on.</p>
         </div>
 
-        <VoiceRecorder
-          status={recorder.status}
-          duration={recorder.duration}
-          audioUrl={recorder.audioUrl}
-          error={recorder.error}
-          onStart={recorder.startRecording}
-          onPause={recorder.pauseRecording}
-          onResume={recorder.resumeRecording}
-          onStop={recorder.stopRecording}
-          onRetry={recorder.resetRecording}
-        />
+        {/* ── Voice recorder (always shown unless in pure manual mode) ── */}
+        {!manualMode && (
+          <VoiceRecorder
+            status={recorder.status}
+            duration={recorder.duration}
+            audioUrl={recorder.audioUrl}
+            error={recorder.error}
+            onStart={recorder.startRecording}
+            onPause={recorder.pauseRecording}
+            onResume={recorder.resumeRecording}
+            onStop={recorder.stopRecording}
+            onRetry={recorder.resetRecording}
+          />
+        )}
 
-        {/* {recorder.status === "stopped" && (
+        {/* ── Transcribe button (after recording) ── */}
+        {!manualMode && recorder.status === "stopped" && (
           <div className="transcribe-section">
             <button
               className="transcribe-button"
               onClick={handleTranscribe}
               disabled={loading}
             >
-              {loading ? "Transcribing..." : "Transcribe recording"}
+              {loading ? "Transcribing…" : "Transcribe recording"}
             </button>
-          </div>
-        )} */}
 
-        {recorder.status === "stopped" && (
-          <div className="transcribe-section">
             <button
-              className="transcribe-button"
-              onClick={handleTranscribe}
-              disabled={loading}
+              className="mock-button"
+              onClick={() => setManualMode(true)}
+              type="button"
             >
-              {loading ? "Transcribing..." : "Transcribe recording"}
+              ✏️ Type instead
             </button>
-
-            {import.meta.env.DEV && (
-              <button
-                className="mock-button"
-                onClick={() => {
-                  setTranscript(
-                    "Ravi will replace the motor for ₹1,200 and deliver it by Friday."
-                  );
-                  setTranscriptionError("");
-                }}
-              >
-                Use sample transcript (dev only)
-              </button>
-            )}
           </div>
         )}
 
+        {/* ── Manual entry fallback (shown when Whisper unavailable or user chose it) ── */}
+        {manualMode && !transcript && (
+          <section className="transcript-section">
+            <div className="transcript-heading">
+              <h2>Describe your agreement</h2>
+              <span className="ai-badge ai-badge--manual">Manual</span>
+            </div>
+            <p className="ai-unavailable-hint">
+              🎙 Voice transcription is not available right now.
+              Type your agreement below — AI will still extract the details.
+            </p>
+            <textarea
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              placeholder="e.g. Ravi will fix the motor for ₹1,200 by Friday."
+              rows={6}
+              autoFocus
+            />
+            <button
+              className="continue-button"
+              onClick={handleContinue}
+              disabled={!transcript.trim()}
+            >
+              Continue to review →
+            </button>
+          </section>
+        )}
 
+        {/* ── Transcript editor (after transcription or once manual text entered) ── */}
         {transcript && (
           <section className="transcript-section">
             <div className="transcript-heading">
@@ -173,21 +185,23 @@ function CreateAgreement({ onContinue }: Props) {
             <textarea
               value={transcript}
               onChange={(event) => setTranscript(event.target.value)}
-              placeholder="Your spoken agreement will appear here..."
+              placeholder="Your spoken agreement will appear here…"
               rows={6}
             />
 
-            <button
-              className="voice-edit-button"
-              onClick={handleVoiceEdit}
-              disabled={editLoading}
-            >
-              {editLoading
-                ? "Transcribing..."
-                : editRecorder.status === "recording"
-                ? "⏹ Stop & append"
-                : "🎙 Edit using voice"}
-            </button>
+            {!manualMode && (
+              <button
+                className="voice-edit-button"
+                onClick={handleVoiceEdit}
+                disabled={editLoading}
+              >
+                {editLoading
+                  ? "Transcribing…"
+                  : editRecorder.status === "recording"
+                  ? "⏹ Stop & append"
+                  : "🎙 Edit using voice"}
+              </button>
+            )}
 
             {editRecorder.error && (
               <p className="error-message">{editRecorder.error}</p>

@@ -3,7 +3,6 @@ from datetime import date
 from typing import Optional
 
 from dotenv import load_dotenv
-from google import genai
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -28,12 +27,14 @@ def get_client():
             "GEMINI_API_KEY is not set. Add it to .env to enable AI extraction."
         )
     if _client is None:
+        # Import lazily so a missing/broken google-genai package doesn't crash startup.
+        from google import genai  # noqa: PLC0415
         _client = genai.Client(api_key=api_key)
     return _client
 
 
 def get_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
+    return os.getenv("GEMINI_MODEL", "gemini-3.7-flash").strip()
 
 
 class AgreementExtraction(BaseModel):

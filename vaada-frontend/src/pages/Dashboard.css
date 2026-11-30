@@ -16,6 +16,27 @@
   align-items: center;
 }
 
+.dashboard-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dashboard-signout {
+  background: transparent;
+  border: 1px solid #2b3a30;
+  color: #89968d;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.dashboard-signout:hover {
+  border-color: #55e994;
+  color: #55e994;
+}
+
 .dashboard-brand {
   color: #55e994;
   font-size: 25px;

@@ -1,269 +1,235 @@
-# Vaada
-Your word matters. Vaada remembers. Product Category - Multilingual conversational AI + informal agreement management.
-# Vaada Backend
+# Vaada — Your word matters. Vaada remembers.
 
-**Vaada** is a voice-first agreement recording application designed to help people record, review, and confirm everyday agreements in a simple and accessible way.
+**Product Category:** Multilingual conversational AI + informal agreement management
 
-Users can speak an agreement in their preferred language, convert speech into text, extract important agreement details, and share the record with another party for confirmation.
-
-Vaada is intended to create a mutual record of understanding, not a legal contract.
+Vaada is a voice-first web application that lets people record, review, and mutually confirm everyday agreements — in their own language. Speak an agreement, review the extracted details, share a link with the other party, and get their confirmation. No legal jargon, no paperwork.
 
 ---
 
-## Features
+## Quick Start (Reviewers)
 
-- Voice-based agreement input
-- Speech-to-text transcription using Faster Whisper
-- AI-powered agreement detail extraction using Google Gemini
-- Agreement creation and storage
-- Agreement retrieval by ID
-- Agreement history
-- Agreement updates
-- Invitation generation for second-party confirmation
-- Reminder management (under development)
-- PostgreSQL database integration
-- REST API built with FastAPI
+The entire stack starts with one command. No API keys required.
 
-## Technology Stack
+```bash
+git clone https://github.com/heyvji/Vaada
+cd vaada
+docker-compose up --build
+```
 
-| Technology | Purpose |
+Open **http://localhost:3000** — the React frontend loads immediately.
+
+- The backend API runs on **http://localhost:8000**
+- Interactive API docs: **http://localhost:8000/docs**
+- The database is initialised automatically on first start
+
+> **No `.env` file needed.** The app starts fully without any keys. If `GEMINI_API_KEY` is not set, the AI extraction step returns a 503 and the frontend shows a blank editable form — all other features (auth, agreements, invitations, history) work normally.
+
+---
+
+## What the App Does
+
+1. **Sign up / Sign in** — JWT-based authentication
+2. **Record or type an agreement** — voice recording (browser mic) or plain text input
+3. **AI extraction** — Gemini parses the transcript into structured fields (parties, amount, deadline, description)
+4. **Review & edit** — user can correct any extracted field before saving
+5. **Save agreement** — stored in PostgreSQL with a `pending_confirmation` status
+6. **Share invitation** — a unique signed token link is generated for the second party
+7. **Second-party confirmation** — recipient opens the link, reads the agreement, and confirms or rejects
+8. **Agreement history** — dashboard lists all agreements with status badges
+9. **Modification flow** — either party can propose changes; the other party reviews and accepts/rejects
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
 |---|---|
-| Python | Backend programming language |
-| FastAPI | REST API framework |
-| PostgreSQL | Database |
-| SQLAlchemy | Database interaction |
-| Faster Whisper | Speech transcription |
-| Google Gemini | Agreement detail extraction |
-| Pydantic | Data validation |
-| Uvicorn | ASGI server |
+| Frontend | React 18 + TypeScript + Vite |
+| Backend | Python 3.11 + FastAPI |
+| Database | PostgreSQL 16 |
+| ORM | SQLAlchemy |
+| Auth | JWT (python-jose + bcrypt) |
+| AI extraction | Google Gemini API |
+| Speech-to-text | Faster Whisper (browser MediaRecorder → backend) |
+| Container | Docker + Docker Compose |
+| Frontend server | Nginx (serves built React app, proxies `/api/` to backend) |
 
-## Supported Languages
-
-The application is designed to support:
-
-- English
-- Hindi
-- Kannada
-- Hinglish
-- Kanglish
-
-Language support and accuracy are currently being tested.
+---
 
 ## Project Structure
 
-```text
-vaada-backend/
-├── app/
-│   ├── routes/
-│   │   ├── speech.py
-│   │   ├── ai.py
-│   │   ├── agreements.py
-│   │   ├── invitations.py
-│   │   └── reminders.py
-│   ├── services/
-│   │   ├── speech_service.py
-│   │   ├── ai_service.py
-│   │   ├── agreement_service.py
-│   │   └── notification_service.py
-│   ├── schemas/
-│   │   ├── agreement.py
-│   │   └── user.py
-│   ├── database.py
-│   ├── security.py
-│   └── main.py
-├── database/
-│   └── schema.sql
-├── requirements.txt
-├── .env
-└── README.md
 ```
-
-## Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd vaada-backend
+vaada/
+├── docker-compose.yml          ← single command to start everything
+├── .env.example                ← placeholder env vars (app starts without .env)
+├── vaada-backend/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── app/
+│       ├── main.py             ← FastAPI app, CORS, startup migrations
+│       ├── database.py         ← SQLAlchemy engine + session
+│       ├── security.py         ← JWT helpers
+│       ├── routes/
+│       │   ├── auth.py         ← POST /auth/signup, /auth/signin, GET /auth/me
+│       │   ├── agreements.py   ← CRUD /agreements/
+│       │   ├── ai.py           ← POST /ai/extract (Gemini)
+│       │   ├── speech.py       ← POST /speech/transcribe (Whisper)
+│       │   ├── invitations.py  ← create / retrieve / confirm invitations
+│       │   └── reminders.py    ← reminder management
+│       ├── services/           ← business logic layer
+│       ├── schemas/            ← Pydantic request/response models
+│       └── prompts/            ← Gemini prompt templates
+└── vaada-frontend/
+    ├── Dockerfile              ← Vite build → Nginx
+    ├── nginx.conf              ← serves SPA, proxies /api/ → backend
+    └── src/
+        ├── App.tsx             ← screen router (no external router lib)
+        ├── pages/              ← SignIn, SignUp, Dashboard, CreateAgreement,
+        │                          ReviewAgreement, AgreementReceipt,
+        │                          AgreementHistory, AgreementDetails,
+        │                          ConfirmAgreement, ModificationReview
+        ├── components/         ← VoiceRecorder, AgreementCard, AgreementStatus
+        ├── services/           ← agreementService, authService, voiceService
+        └── types/              ← TypeScript types
 ```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-### 3. Activate the virtual environment
-
-**Windows PowerShell:**
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 5. Configure environment variables
-
-Create a `.env` file in the backend root directory.
-
-```env
-DATABASE_URL=your_postgresql_connection_string
-
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_gemini_model
-
-FRONTEND_URL=http://localhost:5173
-```
-
-Do not commit your `.env` file or expose API keys and database credentials.
-
-### 6. Initialize the database
-
-Create the PostgreSQL database and execute the SQL statements from:
-
-```text
-database/schema.sql
-```
-
-### 7. Run the backend server
-
-```bash
-python -m uvicorn app.main:app --reload
-```
-
-The server runs at:
-
-```text
-http://127.0.0.1:8000
-```
-
-## API Documentation
-
-FastAPI automatically provides interactive API documentation.
-
-**Swagger UI:**
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-**ReDoc:**
-
-```text
-http://127.0.0.1:8000/redoc
-```
-
-## API Endpoints
-
-### Agreements
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/agreements/` | Create an agreement |
-| GET | `/agreements/{agreement_id}` | Retrieve an agreement |
-| GET | `/agreements/` | Retrieve agreement history |
-| PATCH | `/agreements/{agreement_id}` | Update agreement details |
-
-### Speech
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/speech/transcribe` | Transcribe uploaded audio |
-
-### AI Extraction
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/ai/extract` | Extract structured agreement details from transcript |
-
-### Invitations
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/invitations/` | Create an invitation |
-| GET | `/invitations/{token}` | Retrieve agreement using invitation token |
-| POST | `/invitations/confirm` | Submit confirmation or rejection |
-
-### Reminders
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/reminders/` | Create a reminder |
-| GET | `/reminders/{agreement_id}` | Retrieve reminders for an agreement |
-
-## Database
-
-Vaada currently uses PostgreSQL with the following main tables:
-
-- `users`
-- `agreements`
-- `invitations`
-- `reminders`
-- `agreement_confirmations`
-
-The database stores agreement details, status, invitation tokens, reminders, and confirmation records.
-
-## Development Status
-
-| Component | Status |
-|---|---|
-| FastAPI setup | Implemented |
-| PostgreSQL connection | Working |
-| Agreement creation | Tested |
-| Agreement retrieval | Tested |
-| Agreement history | Tested |
-| Agreement update | Tested |
-| Speech transcription | Implemented, testing ongoing |
-| Gemini extraction | Implemented, reliability testing pending |
-| Invitation creation | Tested |
-| Invitation retrieval | Testing pending |
-| Second-party confirmation | In development |
-| Reminders | In development |
-| Frontend integration | In progress |
-| End-to-end testing | Pending |
-
-## Agreement Lifecycle
-
-```text
-Draft
-  ↓
-Awaiting Confirmation
-  ↓
-Confirmed
-  ↓
-Completed
-```
-
-Agreements may also be rejected, cancelled, modified, or disputed depending on the interaction.
-
-## Important Note
-
-Vaada is designed to help parties record and confirm their mutual understanding of everyday agreements. It is not intended to replace formal legal contracts or professional legal advice.
-
-## Security
-
-- API keys and database credentials are stored in environment variables.
-- Invitation links use unique tokens.
-- Agreement details should be reviewed by participants before confirmation.
-- The application is designed around transparent, mutual confirmation.
-
-## Future Improvements
-
-- Complete secure invitation confirmation flow
-- Improve AI extraction reliability
-- Complete reminder scheduling and delivery
-- Integrate frontend with backend APIs
-- Add authentication and participant identity verification
-- Improve multilingual transcription accuracy
-- Add comprehensive automated tests
 
 ---
 
-**Project:** Vaada  
-**Backend:** FastAPI + PostgreSQL  
-**Status:** Prototype under active development
+## Environment Variables
+
+Copy `.env.example` to `.env` and fill in values to enable optional features.
+
+```env
+# Required only for AI extraction feature
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Auth token signing secrets (defaults are set in docker-compose for dev)
+JWT_SECRET=replace_with_long_random_string
+SHARE_TOKEN_SECRET=replace_with_long_random_string
+
+# Frontend URL used in share links
+FRONTEND_URL=http://localhost:3000
+
+# Leave empty in Docker — nginx proxies /api/ to backend
+VITE_API_URL=
+```
+
+The `docker-compose.yml` provides safe defaults for all secrets so the app starts without a `.env` file.
+
+---
+
+## API Endpoints
+
+### Auth
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/signup` | Register a new user |
+| POST | `/auth/signin` | Sign in, receive JWT |
+| GET | `/auth/me` | Get current user from token |
+
+### Agreements
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/agreements/` | Create an agreement |
+| GET | `/agreements/` | List all agreements |
+| GET | `/agreements/{id}` | Get agreement by ID |
+| PATCH | `/agreements/{id}` | Update agreement fields |
+
+### AI & Speech
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/ai/extract` | Extract structured details from transcript (requires `GEMINI_API_KEY`) |
+| POST | `/speech/transcribe` | Transcribe audio file to text |
+
+### Invitations
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/invitations/` | Create invitation token for an agreement |
+| GET | `/invitations/{token}` | Retrieve agreement via token |
+| POST | `/invitations/confirm` | Submit confirmation or rejection |
+
+### Reminders
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/reminders/` | Create a reminder |
+| GET | `/reminders/{agreement_id}` | Get reminders for an agreement |
+
+---
+
+## Database Schema
+
+Five tables, auto-created on startup via idempotent migrations in `main.py`:
+
+- `users` — name, email, hashed password, language preference
+- `agreements` — parties, description, amount, deadline, transcript, status
+- `invitations` — signed token, expiry, status (pending / confirmed / rejected)
+- `agreement_confirmations` — who confirmed and when
+- `reminders` — scheduled reminders linked to agreements
+
+---
+
+## Agreement Lifecycle
+
+```
+pending_confirmation
+       ↓
+   confirmed  ──or──  rejected
+       ↓
+   completed
+       (may also be: cancelled | disputed | modified)
+```
+
+---
+
+## Supported Languages
+
+Designed and tested for: English, Hindi, Kannada, Hinglish, Kanglish.
+
+---
+
+## Development Status
+
+| Feature | Status |
+|---|---|
+| User authentication (JWT) | ✅ Working |
+| Agreement creation & storage | ✅ Working |
+| Agreement retrieval & history | ✅ Working |
+| Agreement update | ✅ Working |
+| Invitation creation & token | ✅ Working |
+| Second-party confirmation flow | ✅ Working |
+| Modification proposal & review | ✅ Working |
+| AI extraction (Gemini) | ✅ Working (requires API key) |
+| Speech transcription (Whisper) | ✅ Implemented, testing ongoing |
+| Reminder scheduling | 🔧 In development |
+| End-to-end tests | 🔧 Pending |
+
+---
+
+## Local Development (without Docker)
+
+```bash
+# Backend
+cd vaada-backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1        # Windows
+pip install -r requirements.txt
+# Set DATABASE_URL in .env, then:
+python -m uvicorn app.main:app --reload
+# → http://127.0.0.1:8000
+
+# Frontend
+cd vaada-frontend
+npm install
+npm run dev
+# → http://localhost:5173
+```
+
+---
+
+## Important Note
+
+Vaada records mutual understanding of everyday agreements. It is **not** a legal contract platform and does not provide legal advice.
+
+---
+
+**Project:** Vaada | **Stack:** React + FastAPI + PostgreSQL | **Status:** Prototype — active development

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
-from app.services.speech_service import speech_service
+from app.services.speech_service import speech_service, WhisperUnavailableError
 
 router = APIRouter(
     prefix="/speech",
@@ -62,16 +62,15 @@ async def transcribe_audio(audio: UploadFile = File(...)):
             **result
         }
 
+    except WhisperUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
     except ValueError as e:
-        raise HTTPException(
-            status_code=400,
-            detail=str(e)
-        )
+        raise HTTPException(status_code=400, detail=str(e))
 
     except Exception:
         logger.exception("Speech transcription failed")
-
         raise HTTPException(
             status_code=500,
-            detail="Audio transcription failed. Check backend terminal."
+            detail="Audio transcription failed. Please check the backend logs."
         )
